@@ -228,7 +228,7 @@ struct object
             }
             if (type == "tile")
             {
-                Floor(pos.x, pos.y, pos.z, scale.x, scale.z, tex);
+                Floor(pos.x, pos.y, pos.z, scale.x, scale.z, tex); 
             }
             if (type == "sphere")
             {
@@ -413,8 +413,6 @@ void playerDraw()
     glDisable(GL_TEXTURE_2D);
     glDepthMask(1);
     glPopMatrix();
-  
-   
 }
 void Player3d()
 {
@@ -518,6 +516,29 @@ void quadrant(float x, float y, float z, float scalex, float scaley, float scale
         wall(x, y + scaley, z + scalez, 1, scalex, scaley, scalez, tex);
 }
 
+struct building
+{
+    glm::vec3 pos;
+    glm::vec3 scale;
+    int tex; 
+    void buildingLoad()
+    {
+        scale.y = rand() % 128; 
+        scale.x = rand() % 128;
+        scale.z = rand() % 128;
+        pos.y = 30;
+        pos.x = (rand() % 300)*2;
+        pos.z = (rand() % 300)*2;
+        tex = 3;
+        objectz.push_back({tex,"wall","",glm::vec3(pos.x+scale.x,pos.y,pos.z),glm::vec3(0,0,0),scale,"Z"}); 
+        objectz.push_back({ tex,"wall","",glm::vec3(pos.x - scale.x,pos.y,pos.z),glm::vec3(0,0,0),scale,"Z" });
+        objectz.push_back({ tex,"wall","",glm::vec3(pos.x ,pos.y,pos.z+scale.z),glm::vec3(0,0,0),scale,"X" });
+        objectz.push_back({ tex,"wall","",glm::vec3(pos.x,pos.y,pos.z-scale.z),glm::vec3(0,0,0),scale,"X" });
+        objectz.push_back({ tex,"tile","",glm::vec3(pos.x,pos.y-scale.y,pos.z ),glm::vec3(0,0,0),scale,});
+        objectz.push_back({ tex,"tile","",glm::vec3(pos.x,pos.y+scale.y,pos.z),glm::vec3(0,0,0),scale,});
+    }
+};
+std::vector<building>buildingz;
 struct block
 {
     int x, y, z;
@@ -608,10 +629,40 @@ void keyboard2(unsigned char key, int, int)
 } 
 void special1(int key,int,int)
 {
-    if (key==GLUT_KEY_HOME)
-        mouseLock = true; 
-    if (key==GLUT_KEY_END)
-        mouseLock = false;
+    static int timer = 0;
+    static bool timerOn = false;
+    if(timerOn==true)
+    timer += 1;
+    if (key == GLUT_KEY_HOME)
+    {
+        timerOn = true;
+        if (mouseLock == false)
+        {
+            if (timer > 4)
+            {
+                mouseLock = true;
+                timerOn = false;
+                timer = 0;
+            
+            }
+           
+        }
+           
+        if (timer > 4)
+        {
+            if (mouseLock == true)
+            {
+                mouseLock = false;
+                timerOn = false;
+                timer = 0;
+            }
+               
+        }
+        
+    }
+   
+     
+    
     glutPostRedisplay();
 } 
 void special2(int key, int, int)
@@ -663,6 +714,15 @@ void Sprite(glm::vec3 pos, float scalex, float scaley,glm::vec3 rotation, int te
 
     glDisable(GL_TEXTURE_2D);
     glPopMatrix();
+}
+
+void cityBuilder()
+{
+    for (int i = 0;i < 12;i++)
+    {
+        buildingz.push_back({});
+        buildingz[i].buildingLoad();
+    }
 }
 
 struct Item
@@ -1270,6 +1330,7 @@ void Initializer()
     for(int i=0;i<12;i++)
     characterLoader(glm::vec3(3*i, 3, 37), glm::vec3(0, 0, 0), glm::vec3(7, 7, 0), "MetalMan");
     SpawnFlooring();
+    cityBuilder();
 }
 void timer(int)
 {  
